@@ -1,0 +1,64 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --color-canvas: #F6F8FC;
+    --color-surface: #FFFFFF;
+    --color-subtle: #F8FAFC;
+    --color-border: #E2E8F0;
+    --color-hairline: #F1F5F9;
+    --color-brand: #2563EB;
+    --color-brand-hover: #1D4ED8;
+    --color-brand-soft: #EFF6FF;
+    --color-clinical: #0D9488;
+    --color-clinical-soft: #F0FDFA;
+    --color-ink: #0F172A;
+    --color-ink-body: #334155;
+    --color-ink-muted: #64748B;
+  }
+
+  html,
+  body {
+    background-color: #F6F8FC;
+    color: #334155;
+    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4,
+  h5,
+  h6 {
+    font-family: var(--font-jakarta), system-ui, sans-serif;
+    color: #0F172A;
+    letter-spacing: -0.025em;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Crisp custom scrollbar */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: #CBD5E1;
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: #94A3B8;
+}
