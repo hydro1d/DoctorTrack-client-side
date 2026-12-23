@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { Plus, RefreshCw } from 'lucide-react';
+import { CalendarCheck2, CreditCard, Plus, RefreshCw, ShieldCheck } from 'lucide-react';
 import dynamic from 'next/dynamic';
 import Link from 'next/link';
 import { useState } from 'react';
@@ -91,7 +91,7 @@ export default function DashboardPage() {
             Unable to load clinic analytics
           </p>
           <p className="mt-1 text-xs text-ink-body">
-            Please verify that the DoctorTrack API server is running.
+            Please verify that the DoctTrackAppoint API server is running.
           </p>
           <Button
             variant="outline"
@@ -132,6 +132,76 @@ export default function DashboardPage() {
             items={data?.recentActivity}
             isLoading={isLoading || !token}
           />
+
+          {data?.platformStats && (
+            <Card>
+              <CardHeader className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+                <div>
+                  <h2 className="font-heading text-base font-semibold text-ink">
+                    Appointment &amp; Revenue Operations
+                  </h2>
+                  <p className="mt-0.5 text-xs text-ink-muted">
+                    Live cross-role bookings, SSLCommerz collections, and account totals
+                  </p>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Link href="/admin/appointments">
+                    <Button variant="outline" size="sm">
+                      <CalendarCheck2 className="h-3.5 w-3.5" />
+                      <span>Appointments</span>
+                    </Button>
+                  </Link>
+                  <Link href="/admin/payments">
+                    <Button variant="outline" size="sm">
+                      <CreditCard className="h-3.5 w-3.5" />
+                      <span>Payments</span>
+                    </Button>
+                  </Link>
+                  <Link href="/admin/users">
+                    <Button variant="outline" size="sm">
+                      <ShieldCheck className="h-3.5 w-3.5" />
+                      <span>Users</span>
+                    </Button>
+                  </Link>
+                </div>
+              </CardHeader>
+              <CardContent>
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
+                  <div className="rounded-lg border border-border bg-surface-subtle/60 p-3.5">
+                    <p className="text-[11px] font-medium text-ink-muted">Total Appointments</p>
+                    <p className="mt-1 font-heading text-xl font-bold tabular-nums text-ink">
+                      {data.platformStats.totalAppointments}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-border bg-surface-subtle/60 p-3.5">
+                    <p className="text-[11px] font-medium text-ink-muted">Pending Requests</p>
+                    <p className="mt-1 font-heading text-xl font-bold tabular-nums text-status-amberText">
+                      {data.platformStats.pendingRequests}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-border bg-surface-subtle/60 p-3.5">
+                    <p className="text-[11px] font-medium text-ink-muted">Approved / Completed</p>
+                    <p className="mt-1 font-heading text-xl font-bold tabular-nums text-accent">
+                      {data.platformStats.approvedAppointments +
+                        data.platformStats.completedAppointments}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-border bg-surface-subtle/60 p-3.5">
+                    <p className="text-[11px] font-medium text-ink-muted">Paid Revenue</p>
+                    <p className="mt-1 font-heading text-xl font-bold tabular-nums text-status-emeraldText">
+                      BDT {data.platformStats.totalRevenue.toLocaleString()}
+                    </p>
+                  </div>
+                  <div className="rounded-lg border border-border bg-surface-subtle/60 p-3.5 col-span-2 sm:col-span-1">
+                    <p className="text-[11px] font-medium text-ink-muted">Registered Users</p>
+                    <p className="mt-1 font-heading text-xl font-bold tabular-nums text-ink">
+                      {data.platformStats.totalUsers}
+                    </p>
+                  </div>
+                </div>
+              </CardContent>
+            </Card>
+          )}
         </div>
       )}
     </AppShell>

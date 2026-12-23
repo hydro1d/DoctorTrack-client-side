@@ -16,6 +16,8 @@ const doctorFormSchema = z.object({
   hospital: z.string().trim().min(2, 'Hospital name is required'),
   phone: z.string().trim().min(7, 'Phone number is required'),
   email: z.string().trim().email('Please provide a valid email address'),
+  consultationFee: z.coerce.number().min(0, 'Fee must be 0 or higher').max(100000),
+  experienceYears: z.coerce.number().min(0, 'Years must be 0 or higher').max(70),
 });
 
 const SPECIALIZATION_SUGGESTIONS = [
@@ -45,6 +47,8 @@ export function DoctorFormSheet({ open, onClose, doctor }: DoctorFormSheetProps)
   const [hospital, setHospital] = useState('');
   const [phone, setPhone] = useState('');
   const [email, setEmail] = useState('');
+  const [consultationFee, setConsultationFee] = useState('1200');
+  const [experienceYears, setExperienceYears] = useState('5');
   const [errors, setErrors] = useState<Record<string, string>>({});
 
   useEffect(() => {
@@ -55,12 +59,16 @@ export function DoctorFormSheet({ open, onClose, doctor }: DoctorFormSheetProps)
       setHospital(doctor.hospital);
       setPhone(doctor.phone);
       setEmail(doctor.email);
+      setConsultationFee(String(doctor.consultationFee ?? 1200));
+      setExperienceYears(String(doctor.experienceYears ?? 5));
     } else {
       setName('');
       setSpecialization('');
       setHospital('');
       setPhone('');
       setEmail('');
+      setConsultationFee('1200');
+      setExperienceYears('5');
     }
     setErrors({});
   }, [open, doctor]);
@@ -95,6 +103,8 @@ export function DoctorFormSheet({ open, onClose, doctor }: DoctorFormSheetProps)
       hospital,
       phone,
       email,
+      consultationFee,
+      experienceYears,
     });
 
     if (!parsed.success) {
@@ -119,7 +129,7 @@ export function DoctorFormSheet({ open, onClose, doctor }: DoctorFormSheetProps)
       description={
         isEditing
           ? 'Update credentials, department specialization, or clinic contact information.'
-          : 'Onboard a new physician into the DoctorTrack care directory.'
+          : 'Onboard a new physician into the DoctTrackAppoint care directory.'
       }
     >
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -214,6 +224,48 @@ export function DoctorFormSheet({ open, onClose, doctor }: DoctorFormSheetProps)
             />
             {errors.email && (
               <p className="mt-1 text-xs text-status-roseText">{errors.email}</p>
+            )}
+          </div>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <div>
+            <label htmlFor="doc-fee" className="block text-xs font-semibold text-ink">
+              Consultation Fee (BDT)
+            </label>
+            <input
+              id="doc-fee"
+              type="number"
+              min={0}
+              max={100000}
+              value={consultationFee}
+              onChange={(e) => setConsultationFee(e.target.value)}
+              className="mt-1.5 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm tabular-nums text-ink focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10"
+            />
+            {errors.consultationFee && (
+              <p className="mt-1 text-xs text-status-roseText">
+                {errors.consultationFee}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label htmlFor="doc-exp" className="block text-xs font-semibold text-ink">
+              Experience (Years)
+            </label>
+            <input
+              id="doc-exp"
+              type="number"
+              min={0}
+              max={70}
+              value={experienceYears}
+              onChange={(e) => setExperienceYears(e.target.value)}
+              className="mt-1.5 h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm tabular-nums text-ink focus:border-brand focus:outline-none focus:ring-4 focus:ring-brand/10"
+            />
+            {errors.experienceYears && (
+              <p className="mt-1 text-xs text-status-roseText">
+                {errors.experienceYears}
+              </p>
             )}
           </div>
         </div>
