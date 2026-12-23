@@ -18,9 +18,9 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: 'DoctorTrack — Clinical Operations & Patient Management',
+  title: 'DoctTrackAppoint — Healthcare Appointment & Practice Management',
   description:
-    'Crisp, high-trust healthcare administration portal for managing physicians, patients, and clinic analytics.',
+    'Role-based healthcare appointment booking, physician scheduling, SSLCommerz payment verification, and clinical operations portal.',
 };
 
 export default function RootLayout({

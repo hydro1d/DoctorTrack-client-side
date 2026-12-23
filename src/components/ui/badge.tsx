@@ -1,6 +1,11 @@
 import * as React from 'react';
 import { cn } from '@/lib/utils';
-import type { PatientStatus } from '@/types/api';
+import type {
+  AppointmentPaymentStatus,
+  AppointmentStatus,
+  PatientStatus,
+  PaymentRecordStatus,
+} from '@/types/api';
 
 type BadgeVariant =
   | 'brand'
@@ -69,4 +74,40 @@ export function PatientStatusBadge({ status }: { status: PatientStatus }) {
       {status}
     </span>
   );
+}
+
+export function AppointmentStatusBadge({
+  status,
+}: {
+  status: AppointmentStatus;
+}) {
+  const variant: BadgeVariant =
+    status === 'Approved' || status === 'Completed'
+      ? 'emerald'
+      : status === 'Paid'
+        ? 'clinical'
+        : status === 'Pending' || status === 'Payment Pending'
+          ? 'amber'
+          : status === 'Declined' || status === 'Cancelled'
+            ? 'rose'
+            : 'neutral';
+
+  return <Badge variant={variant}>{status}</Badge>;
+}
+
+export function PaymentStatusBadge({
+  status,
+}: {
+  status: AppointmentPaymentStatus | PaymentRecordStatus;
+}) {
+  const variant: BadgeVariant =
+    status === 'Paid'
+      ? 'emerald'
+      : status === 'Pending' || status === 'Unpaid'
+        ? 'amber'
+        : status === 'Failed' || status === 'Cancelled'
+          ? 'rose'
+          : 'neutral';
+
+  return <Badge variant={variant}>{status}</Badge>;
 }

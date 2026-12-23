@@ -30,5 +30,5 @@ export function exportToCsv(
 
 export function getDatedCsvFilename(prefix: string): string {
   const today = new Date().toISOString().slice(0, 10);
-  return `doctortrack-${prefix}-${today}.csv`;
+  return `docttrackappoint-${prefix}-${today}.csv`;
 }

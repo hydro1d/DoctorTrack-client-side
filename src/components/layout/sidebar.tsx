@@ -1,6 +1,18 @@
 'use client';
 
-import { LayoutDashboard, LogOut, Stethoscope, Users, X } from 'lucide-react';
+import {
+  CalendarCheck2,
+  Clock,
+  CreditCard,
+  LayoutDashboard,
+  LogOut,
+  ShieldCheck,
+  Stethoscope,
+  UserCog,
+  Users,
+  X,
+  type LucideIcon,
+} from 'lucide-react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useState } from 'react';
@@ -8,25 +20,65 @@ import { toast } from 'sonner';
 import { useAuthStore } from '@/lib/auth-store';
 import { cn, getInitials } from '@/lib/utils';
 import { authService } from '@/services/auth.service';
+import type { UserRole } from '@/types/api';
 import { DoctorTrackLogo } from './logo';
 
-const NAV_ITEMS = [
-  {
-    label: 'Dashboard',
-    href: '/dashboard',
-    icon: LayoutDashboard,
-  },
-  {
-    label: 'Doctors',
-    href: '/doctors',
-    icon: Stethoscope,
-  },
-  {
-    label: 'Patients',
-    href: '/patients',
-    icon: Users,
-  },
+interface NavItem {
+  label: string;
+  href: string;
+  icon: LucideIcon;
+  exact?: boolean;
+}
+
+const ADMIN_NAV: NavItem[] = [
+  { label: 'Dashboard', href: '/dashboard', icon: LayoutDashboard },
+  { label: 'Doctors', href: '/doctors', icon: Stethoscope },
+  { label: 'Patients', href: '/patients', icon: Users },
+  { label: 'Appointments', href: '/admin/appointments', icon: CalendarCheck2 },
+  { label: 'Users & Roles', href: '/admin/users', icon: ShieldCheck },
+  { label: 'Payments', href: '/admin/payments', icon: CreditCard },
 ];
+
+const DOCTOR_NAV: NavItem[] = [
+  { label: 'Overview', href: '/doctor', icon: LayoutDashboard, exact: true },
+  { label: 'Appointments', href: '/doctor/appointments', icon: CalendarCheck2 },
+  { label: 'Availability', href: '/doctor/availability', icon: Clock },
+  { label: 'My Profile', href: '/doctor/profile', icon: UserCog },
+];
+
+const PATIENT_NAV: NavItem[] = [
+  { label: 'Overview', href: '/patient', icon: LayoutDashboard, exact: true },
+  { label: 'Find Doctors', href: '/patient/doctors', icon: Stethoscope },
+  { label: 'My Appointments', href: '/patient/appointments', icon: CalendarCheck2 },
+  { label: 'Payments', href: '/patient/payments', icon: CreditCard },
+  { label: 'My Profile', href: '/patient/profile', icon: UserCog },
+];
+
+function getNavForRole(role?: UserRole): {
+  sectionTitle: string;
+  homeHref: string;
+  items: NavItem[];
+} {
+  if (role === 'doctor') {
+    return {
+      sectionTitle: 'Physician Portal',
+      homeHref: '/doctor',
+      items: DOCTOR_NAV,
+    };
+  }
+  if (role === 'patient') {
+    return {
+      sectionTitle: 'Patient Portal',
+      homeHref: '/patient',
+      items: PATIENT_NAV,
+    };
+  }
+  return {
+    sectionTitle: 'Practice Admin',
+    homeHref: '/dashboard',
+    items: ADMIN_NAV,
+  };
+}
 
 interface SidebarProps {
   mobileOpen: boolean;
@@ -40,8 +92,9 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
   const clearSession = useAuthStore((s) => s.clearSession);
   const [loggingOut, setLoggingOut] = useState(false);
 
-  const displayName = user?.name || 'Clinic Admin';
-  const displayEmail = user?.email || 'admin@doctortrack.com';
+  const displayName = user?.name || 'DoctTrackAppoint';
+  const displayEmail = user?.email || '';
+  const { sectionTitle, homeHref, items } = getNavForRole(user?.role);
 
   async function handleLogout() {
     setLoggingOut(true);
@@ -62,7 +115,7 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
     <div className="flex h-full flex-col justify-between bg-surface">
       <div>
         <div className="flex h-16 items-center justify-between border-b border-border px-5">
-          <Link href="/dashboard" onClick={onCloseMobile}>
+          <Link href={homeHref} onClick={onCloseMobile}>
             <DoctorTrackLogo />
           </Link>
           <button
@@ -77,12 +130,13 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
 
         <nav className="space-y-1 px-3 py-5" aria-label="Primary navigation">
           <p className="px-3 pb-2 text-[11px] font-semibold uppercase tracking-wider text-ink-muted">
-            Practice Portal
+            {sectionTitle}
           </p>
-          {NAV_ITEMS.map((item) => {
+          {items.map((item) => {
             const Icon = item.icon;
-            const isActive =
-              pathname === item.href || pathname.startsWith(`${item.href}/`);
+            const isActive = item.exact
+              ? pathname === item.href
+              : pathname === item.href || pathname.startsWith(`${item.href}/`);
 
             return (
               <Link
@@ -118,7 +172,7 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
         </nav>
       </div>
 
-      {/* Clean Bottom Admin Profile Strip */}
+      {/* Clean Bottom User Profile Strip */}
       <div className="border-t border-border p-3.5">
         <div className="flex items-center justify-between gap-2.5 rounded-xl bg-subtle px-3 py-2.5 border border-border/70">
           <div className="flex items-center gap-2.5 min-w-0">
@@ -130,7 +184,7 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
                 {displayName}
               </p>
               <p className="truncate text-[11px] text-ink-muted">
-                {displayEmail}
+                {displayEmail || (user?.role ? `${user.role} account` : '')}
               </p>
             </div>
           </div>
@@ -152,12 +206,10 @@ export function Sidebar({ mobileOpen, onCloseMobile }: SidebarProps) {
 
   return (
     <>
-      {/* Desktop fixed 248px crisp white sidebar */}
       <aside className="hidden lg:fixed lg:inset-y-0 lg:left-0 lg:z-30 lg:block lg:w-[248px] lg:border-r lg:border-border">
         {navContent}
       </aside>
 
-      {/* Mobile slide-over drawer */}
       {mobileOpen && (
         <div className="fixed inset-0 z-50 flex lg:hidden">
           <div

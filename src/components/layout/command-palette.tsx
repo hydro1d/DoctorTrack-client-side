@@ -4,10 +4,13 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import {
   ArrowRight,
+  CalendarCheck2,
+  CreditCard,
   LayoutDashboard,
   Loader2,
   Plus,
   Search,
+  ShieldCheck,
   Stethoscope,
   UserPlus,
   Users,
@@ -36,7 +39,15 @@ type PaletteEntry =
       group: 'navigation' | 'actions';
       label: string;
       hint: string;
-      icon: 'dashboard' | 'doctors' | 'patients' | 'add-doctor' | 'add-patient';
+      icon:
+        | 'dashboard'
+        | 'doctors'
+        | 'patients'
+        | 'appointments'
+        | 'payments'
+        | 'users'
+        | 'add-doctor'
+        | 'add-patient';
       onSelect: () => void;
     }
   | {
@@ -60,6 +71,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
   const router = useRouter();
   const queryClient = useQueryClient();
   const token = useAuthStore((s) => s.token);
+  const user = useAuthStore((s) => s.user);
   const shouldReduceMotion = useReducedMotion();
 
   const [query, setQuery] = useState('');
@@ -99,17 +111,17 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
     staleTime: 15 * 1000,
   });
 
-  // Load lightweight doctor roster when patient sheet opens from palette
   const { data: doctorsForSheet } = useQuery({
     queryKey: ['doctors', { page: 1, limit: 100 }],
     queryFn: () => doctorService.list({ page: 1, limit: 100 }),
-    enabled: Boolean(patientSheetOpen && token),
+    enabled: Boolean(patientSheetOpen && token && user?.role === 'admin'),
   });
 
   const closePalette = useCallback(() => onOpenChange(false), [onOpenChange]);
 
   const entries: PaletteEntry[] = useMemo(() => {
     const list: PaletteEntry[] = [];
+    const role = user?.role ?? 'admin';
 
     if (debouncedQuery.length >= 1 && searchResults) {
       for (const doc of searchResults.doctors) {
@@ -121,90 +133,218 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
           doctorId: doc._id,
           onSelect: () => {
             closePalette();
-            router.push(`/doctors/${doc._id}`);
+            if (role === 'patient') {
+              router.push(`/patient/doctors/${doc._id}`);
+            } else if (role === 'doctor') {
+              router.push('/doctor/appointments');
+            } else {
+              router.push(`/doctors/${doc._id}`);
+            }
           },
         });
       }
 
-      for (const pat of searchResults.patients) {
-        list.push({
-          id: `pat-${pat._id}`,
-          group: 'patient',
-          label: pat.name,
-          hint: `${pat.condition} · ${pat.age} yrs`,
-          patient: pat,
-          onSelect: () => {
-            closePalette();
-            setEditingPatient(pat);
-            setPatientSheetOpen(true);
-          },
-        });
+      if (role === 'admin') {
+        for (const pat of searchResults.patients) {
+          list.push({
+            id: `pat-${pat._id}`,
+            group: 'patient',
+            label: pat.name,
+            hint: `${pat.condition} · ${pat.age} yrs`,
+            patient: pat,
+            onSelect: () => {
+              closePalette();
+              setEditingPatient(pat);
+              setPatientSheetOpen(true);
+            },
+          });
+        }
       }
     }
 
     const qLower = query.trim().toLowerCase();
 
-    const staticNav: PaletteEntry[] = [
-      {
-        id: 'nav-dashboard',
-        group: 'navigation',
-        label: 'Go to Dashboard',
-        hint: 'Clinic KPIs, intake timeline & analytics',
-        icon: 'dashboard',
-        onSelect: () => {
-          closePalette();
-          router.push('/dashboard');
-        },
-      },
-      {
-        id: 'nav-doctors',
-        group: 'navigation',
-        label: 'Go to Doctors',
-        hint: 'Physician directory & caseload capacity',
-        icon: 'doctors',
-        onSelect: () => {
-          closePalette();
-          router.push('/doctors');
-        },
-      },
-      {
-        id: 'nav-patients',
-        group: 'navigation',
-        label: 'Go to Patients',
-        hint: 'Full patient roster & status filters',
-        icon: 'patients',
-        onSelect: () => {
-          closePalette();
-          router.push('/patients');
-        },
-      },
-    ];
+    const staticNav: PaletteEntry[] =
+      role === 'patient'
+        ? [
+            {
+              id: 'nav-patient-home',
+              group: 'navigation',
+              label: 'Go to Patient Dashboard',
+              hint: 'Overview, upcoming visits & payment stats',
+              icon: 'dashboard',
+              onSelect: () => {
+                closePalette();
+                router.push('/patient');
+              },
+            },
+            {
+              id: 'nav-patient-doctors',
+              group: 'navigation',
+              label: 'Browse Doctors & Book Slot',
+              hint: 'Search specialists and available appointment slots',
+              icon: 'doctors',
+              onSelect: () => {
+                closePalette();
+                router.push('/patient/doctors');
+              },
+            },
+            {
+              id: 'nav-patient-appts',
+              group: 'navigation',
+              label: 'My Appointments',
+              hint: 'Track appointment approval, payment & cancellations',
+              icon: 'appointments',
+              onSelect: () => {
+                closePalette();
+                router.push('/patient/appointments');
+              },
+            },
+            {
+              id: 'nav-patient-payments',
+              group: 'navigation',
+              label: 'Payment History',
+              hint: 'View SSLCommerz transactions and receipts',
+              icon: 'payments',
+              onSelect: () => {
+                closePalette();
+                router.push('/patient/payments');
+              },
+            },
+          ]
+        : role === 'doctor'
+          ? [
+              {
+                id: 'nav-doctor-home',
+                group: 'navigation',
+                label: 'Go to Physician Dashboard',
+                hint: 'Pending requests, schedule & consultation stats',
+                icon: 'dashboard',
+                onSelect: () => {
+                  closePalette();
+                  router.push('/doctor');
+                },
+              },
+              {
+                id: 'nav-doctor-appts',
+                group: 'navigation',
+                label: 'Appointment Requests & Schedule',
+                hint: 'Approve, decline, or complete patient visits',
+                icon: 'appointments',
+                onSelect: () => {
+                  closePalette();
+                  router.push('/doctor/appointments');
+                },
+              },
+              {
+                id: 'nav-doctor-avail',
+                group: 'navigation',
+                label: 'Manage Availability Slots',
+                hint: 'Configure weekly schedule & consultation fee',
+                icon: 'doctors',
+                onSelect: () => {
+                  closePalette();
+                  router.push('/doctor/availability');
+                },
+              },
+            ]
+          : [
+              {
+                id: 'nav-dashboard',
+                group: 'navigation',
+                label: 'Go to Dashboard',
+                hint: 'Clinic KPIs, intake timeline & analytics',
+                icon: 'dashboard',
+                onSelect: () => {
+                  closePalette();
+                  router.push('/dashboard');
+                },
+              },
+              {
+                id: 'nav-doctors',
+                group: 'navigation',
+                label: 'Go to Doctors',
+                hint: 'Physician directory & caseload capacity',
+                icon: 'doctors',
+                onSelect: () => {
+                  closePalette();
+                  router.push('/doctors');
+                },
+              },
+              {
+                id: 'nav-patients',
+                group: 'navigation',
+                label: 'Go to Patients',
+                hint: 'Clinical patient roster & status filters',
+                icon: 'patients',
+                onSelect: () => {
+                  closePalette();
+                  router.push('/patients');
+                },
+              },
+              {
+                id: 'nav-admin-appts',
+                group: 'navigation',
+                label: 'Go to All Appointments',
+                hint: 'Monitor bookings across all doctors and patients',
+                icon: 'appointments',
+                onSelect: () => {
+                  closePalette();
+                  router.push('/admin/appointments');
+                },
+              },
+              {
+                id: 'nav-admin-users',
+                group: 'navigation',
+                label: 'Go to Users & Roles',
+                hint: 'Change roles, block or unblock accounts',
+                icon: 'users',
+                onSelect: () => {
+                  closePalette();
+                  router.push('/admin/users');
+                },
+              },
+              {
+                id: 'nav-admin-payments',
+                group: 'navigation',
+                label: 'Go to Payments Monitor',
+                hint: 'Inspect SSLCommerz sandbox transactions',
+                icon: 'payments',
+                onSelect: () => {
+                  closePalette();
+                  router.push('/admin/payments');
+                },
+              },
+            ];
 
-    const staticActions: PaletteEntry[] = [
-      {
-        id: 'act-add-doctor',
-        group: 'actions',
-        label: 'Add New Doctor',
-        hint: 'Onboard a specialist into the clinic',
-        icon: 'add-doctor',
-        onSelect: () => {
-          closePalette();
-          setDoctorSheetOpen(true);
-        },
-      },
-      {
-        id: 'act-add-patient',
-        group: 'actions',
-        label: 'Add New Patient',
-        hint: 'Register a patient and assign a physician',
-        icon: 'add-patient',
-        onSelect: () => {
-          closePalette();
-          setEditingPatient(null);
-          setPatientSheetOpen(true);
-        },
-      },
-    ];
+    const staticActions: PaletteEntry[] =
+      role === 'admin'
+        ? [
+            {
+              id: 'act-add-doctor',
+              group: 'actions',
+              label: 'Add New Doctor',
+              hint: 'Onboard a specialist into the clinic',
+              icon: 'add-doctor',
+              onSelect: () => {
+                closePalette();
+                setDoctorSheetOpen(true);
+              },
+            },
+            {
+              id: 'act-add-patient',
+              group: 'actions',
+              label: 'Add New Patient',
+              hint: 'Register a clinical patient and assign a physician',
+              icon: 'add-patient',
+              onSelect: () => {
+                closePalette();
+                setEditingPatient(null);
+                setPatientSheetOpen(true);
+              },
+            },
+          ]
+        : [];
 
     const matchesFilter = (item: PaletteEntry) =>
       !qLower ||
@@ -213,7 +353,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
 
     list.push(...staticActions.filter(matchesFilter), ...staticNav.filter(matchesFilter));
     return list;
-  }, [debouncedQuery, searchResults, query, closePalette, router]);
+  }, [debouncedQuery, searchResults, query, user?.role, closePalette, router]);
 
   useEffect(() => {
     setActiveIndex(0);
@@ -254,6 +394,12 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
         return <Stethoscope className="h-4 w-4 text-brand" />;
       case 'patients':
         return <Users className="h-4 w-4 text-clinical" />;
+      case 'appointments':
+        return <CalendarCheck2 className="h-4 w-4 text-brand" />;
+      case 'payments':
+        return <CreditCard className="h-4 w-4 text-clinical" />;
+      case 'users':
+        return <ShieldCheck className="h-4 w-4 text-indigo" />;
       case 'add-doctor':
         return <Plus className="h-4 w-4 text-brand" />;
       case 'add-patient':
@@ -327,7 +473,7 @@ export function CommandPalette({ open, onOpenChange }: CommandPaletteProps) {
               <div className="max-h-[58vh] overflow-y-auto p-2">
                 {sections.length === 0 ? (
                   <div className="py-10 text-center text-sm text-ink-muted">
-                    No matching doctors, patients, or commands for &ldquo;{query}&rdquo;.
+                    No matching results for &ldquo;{query}&rdquo;.
                   </div>
                 ) : (
                   sections.map((section) => (

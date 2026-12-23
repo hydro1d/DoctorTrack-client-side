@@ -30,12 +30,14 @@ export function DoctorTrackLogo({
       <div className="flex flex-col leading-none">
         <span
           className={cn(
-            'font-heading text-[18px] font-bold tracking-[-0.025em]',
+            'font-heading text-[17px] font-bold tracking-[-0.025em]',
             inverted ? 'text-white' : 'text-ink'
           )}
         >
-          Doctor
-          <span className={inverted ? 'text-sky-300' : 'text-brand'}>Track</span>
+          DoctTrack
+          <span className={inverted ? 'text-sky-300' : 'text-brand'}>
+            Appoint
+          </span>
         </span>
         <span
           className={cn(
@@ -43,7 +45,7 @@ export function DoctorTrackLogo({
             inverted ? 'text-blue-200/80' : 'text-ink-muted'
           )}
         >
-          Care Portal
+          Care &amp; Booking
         </span>
       </div>
     </div>

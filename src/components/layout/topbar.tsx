@@ -64,8 +64,14 @@ export function Topbar({
     }
   }
 
-  const displayName = user?.name || 'Clinic Admin';
-  const displayEmail = user?.email || 'admin@doctortrack.com';
+  const displayName = user?.name || 'DoctTrackAppoint User';
+  const displayEmail = user?.email || '';
+  const roleLabel =
+    user?.role === 'doctor'
+      ? 'Physician'
+      : user?.role === 'patient'
+        ? 'Patient'
+        : 'Admin Access';
 
   return (
     <header className="sticky top-0 z-20 border-b border-border bg-surface/85 backdrop-blur-md">
@@ -159,7 +165,7 @@ export function Topbar({
                   </p>
                   <span className="mt-2 inline-flex items-center gap-1 rounded-full bg-clinical-soft px-2.5 py-0.5 text-[11px] font-medium text-clinical ring-1 ring-inset ring-teal-600/20">
                     <ShieldCheck className="h-3 w-3" />
-                    Admin Access
+                    {roleLabel}
                   </span>
                 </div>
                 <button

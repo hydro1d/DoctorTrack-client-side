@@ -1,8 +1,8 @@
 {
   "name": "doctortrack-client-side",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "private": true,
-  "description": "DoctorTrack healthcare administrative portal built with Next.js App Router, TypeScript, Tailwind CSS, TanStack Query, and Recharts",
+  "description": "DoctTrackAppoint multi-role healthcare appointment & clinic operations portal built with Next.js App Router, TypeScript, Tailwind CSS, TanStack Query, and Recharts",
   "scripts": {
     "dev": "next dev",
     "build": "next build",
