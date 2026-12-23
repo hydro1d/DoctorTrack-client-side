@@ -2,9 +2,11 @@ import { apiClient } from '@/lib/api-client';
 import type {
   ApiResponse,
   Doctor,
+  DoctorAvailability,
   DoctorDetailResponse,
   DoctorListResponse,
   DoctorQueryParams,
+  DoctorSlotsResponse,
   Patient,
   PatientGender,
   PatientStatus,
@@ -16,6 +18,11 @@ export interface DoctorPayload {
   hospital: string;
   phone: string;
   email: string;
+  bio?: string;
+  experienceYears?: number;
+  consultationFee?: number;
+  isAvailable?: boolean;
+  availability?: DoctorAvailability[];
 }
 
 export interface DoctorPatientPayload {
@@ -43,6 +50,14 @@ export const doctorService = {
   async getById(id: string) {
     const { data } = await apiClient.get<ApiResponse<DoctorDetailResponse>>(
       `/doctors/${id}`
+    );
+    return data.data;
+  },
+
+  async getAvailableSlots(id: string, date: string) {
+    const { data } = await apiClient.get<ApiResponse<DoctorSlotsResponse>>(
+      `/doctors/${id}/slots`,
+      { params: { date } }
     );
     return data.data;
   },

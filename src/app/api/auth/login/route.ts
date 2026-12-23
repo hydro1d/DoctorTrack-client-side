@@ -39,7 +39,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json(
       {
         success: false,
-        message: 'Unable to reach DoctorTrack API server.',
+        message: 'Unable to reach DoctTrackAppoint API server.',
         data: null,
         meta: null,
         errors: null,
