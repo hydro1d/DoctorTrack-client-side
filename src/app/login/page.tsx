@@ -17,6 +17,7 @@ import { Suspense, useEffect, useState } from 'react';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { DoctorTrackLogo } from '@/components/layout/logo';
+import { ServerWakeBanner } from '@/components/layout/server-wake-banner';
 import { Button } from '@/components/ui/button';
 import { useAuthStore } from '@/lib/auth-store';
 import { authService } from '@/services/auth.service';
@@ -213,6 +214,8 @@ function LoginFormContent() {
                 Access your Patient, Doctor, or Admin portal.
               </p>
             </div>
+
+            <ServerWakeBanner />
 
             {/* Evaluator Quick Access */}
             <div className="mt-5 rounded-xl border border-blue-200/70 bg-brand-soft p-3.5">

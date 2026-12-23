@@ -7,6 +7,7 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { z } from 'zod';
 import { DoctorTrackLogo } from '@/components/layout/logo';
+import { ServerWakeBanner } from '@/components/layout/server-wake-banner';
 import { Button } from '@/components/ui/button';
 import { useAuthStore } from '@/lib/auth-store';
 import { authService } from '@/services/auth.service';
@@ -87,6 +88,8 @@ export default function RegisterPage() {
               Book verified appointments, track status, and manage your care.
             </p>
           </div>
+
+          <ServerWakeBanner />
 
           <form onSubmit={handleSubmit} className="mt-6 space-y-4" noValidate>
             <div>

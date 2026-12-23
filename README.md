@@ -204,10 +204,12 @@ npm run dev           # Starts portal at http://localhost:3000
 
 ## 14. Deployment Links
 
-- **Frontend Repository:** `https://github.com/hydro1d/DoctorTrack-client-side` (Deploy on Vercel with `NEXT_PUBLIC_API_URL` and `API_INTERNAL_URL` pointing to the Render API URL)
-- **Backend Repository:** `https://github.com/hydro1d/DoctorTrack-server-side` (Deploy on Render with `CLIENT_URL` and `SERVER_URL` set to your live origins)
+- **Live Frontend (Vercel):** `https://doctor-track.vercel.app/`
+- **Live Backend API (Render):** `https://doctortrack-server-side.onrender.com/`
+- **Frontend Repository:** `https://github.com/hydro1d/DoctorTrack-client-side`
+- **Backend Repository:** `https://github.com/hydro1d/DoctorTrack-server-side`
 
-> Configure `GOOGLE_CALLBACK_URL` (`https://<backend-host>/api/auth/google/callback`) in Google Cloud Console and `CLIENT_URL` / `SERVER_URL` in Render before enabling Google OAuth and SSLCommerz callbacks in production.
+> Configure `CLIENT_URL=https://doctor-track.vercel.app`, `SERVER_URL=https://doctortrack-server-side.onrender.com`, and `GOOGLE_CALLBACK_URL=https://doctortrack-server-side.onrender.com/api/auth/google/callback` in Render + Google Cloud Console before testing production OAuth and SSLCommerz callbacks.
 
 ---
 

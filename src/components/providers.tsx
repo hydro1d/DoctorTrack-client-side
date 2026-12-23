@@ -4,6 +4,7 @@ import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { useEffect, useState } from 'react';
 import { Toaster } from 'sonner';
 import { useAuthStore } from '@/lib/auth-store';
+import { ensureBackendAwake } from '@/lib/server-warmup';
 import type { ApiResponse, AuthSession } from '@/types/api';
 
 function AuthHydrator({ children }: { children: React.ReactNode }) {
@@ -12,17 +13,35 @@ function AuthHydrator({ children }: { children: React.ReactNode }) {
   const setSession = useAuthStore((s) => s.setSession);
   const clearSession = useAuthStore((s) => s.clearSession);
 
+  // Immediately wake up Render backend on first page load across all routes
+  useEffect(() => {
+    void ensureBackendAwake();
+  }, []);
+
   useEffect(() => {
     if (isHydrated && token) return;
 
     let cancelled = false;
     async function hydrateSession() {
       try {
-        const res = await fetch('/api/auth/me', {
+        let res = await fetch('/api/auth/me', {
           method: 'GET',
           credentials: 'include',
           cache: 'no-store',
         });
+
+        // If backend is cold-starting on Render (502/504 from Vercel proxy), wait for wakeup and retry once
+        if (res.status === 502 || res.status === 504) {
+          const awake = await ensureBackendAwake(true);
+          if (awake && !cancelled) {
+            res = await fetch('/api/auth/me', {
+              method: 'GET',
+              credentials: 'include',
+              cache: 'no-store',
+            });
+          }
+        }
+
         if (!res.ok) {
           if (!cancelled) clearSession();
           return;

@@ -1,4 +1,5 @@
 import { apiClient } from '@/lib/api-client';
+import { ensureBackendAwake } from '@/lib/server-warmup';
 import type { ApiResponse, AuthSession, PatientGender, User } from '@/types/api';
 
 export interface LoginCredentials {
@@ -27,12 +28,24 @@ const API_BASE_URL =
 
 export const authService = {
   async login(credentials: LoginCredentials): Promise<AuthSession> {
-    const res = await fetch('/api/auth/login', {
+    let res = await fetch('/api/auth/login', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
       body: JSON.stringify(credentials),
     });
+
+    if (res.status === 502 || res.status === 504) {
+      const awake = await ensureBackendAwake(true);
+      if (awake) {
+        res = await fetch('/api/auth/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify(credentials),
+        });
+      }
+    }
 
     const payload = (await res.json()) as ApiResponse<AuthSession>;
     if (!res.ok || !payload.success || !payload.data) {
@@ -42,12 +55,24 @@ export const authService = {
   },
 
   async register(data: RegisterPayload): Promise<AuthSession> {
-    const res = await fetch('/api/auth/register', {
+    let res = await fetch('/api/auth/register', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
       credentials: 'include',
       body: JSON.stringify(data),
     });
+
+    if (res.status === 502 || res.status === 504) {
+      const awake = await ensureBackendAwake(true);
+      if (awake) {
+        res = await fetch('/api/auth/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          credentials: 'include',
+          body: JSON.stringify(data),
+        });
+      }
+    }
 
     const payload = (await res.json()) as ApiResponse<AuthSession>;
     if (!res.ok || !payload.success || !payload.data) {
